@@ -203,7 +203,7 @@ public class Wings : WingsInitializerBase
         feather.MaximumItemLevel = 1;
         feather.Number = 52;
         feather.Group = 13;
-        feather.DropLevel = 120;
+        feather.DropLevel = 0;
         feather.Width = 1;
         feather.Height = 2;
         feather.Durability = 1;
@@ -312,11 +312,11 @@ public class Wings : WingsInitializerBase
             wing.QualifiedCharacters.Add(characterClass);
         }
 
-        // add CanFly Attribute to all wings
-        var canFlyPowerUp = this.Context.CreateNew<ItemBasePowerUpDefinition>();
-        canFlyPowerUp.TargetAttribute = Stats.CanFly.GetPersistent(this.GameConfiguration);
-        canFlyPowerUp.BaseValue = 1;
-        wing.BasePowerUpAttributes.Add(canFlyPowerUp);
+        // add IsWingEquipped Attribute to all wings
+        var isWingEquippedPowerUp = this.Context.CreateNew<ItemBasePowerUpDefinition>();
+        isWingEquippedPowerUp.TargetAttribute = Stats.IsWingEquipped.GetPersistent(this.GameConfiguration);
+        isWingEquippedPowerUp.BaseValue = 1;
+        wing.BasePowerUpAttributes.Add(isWingEquippedPowerUp);
 
         wing.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.MovementSpeed, movementSpeed, AggregateType.Maximum));
         wing.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.MovementSpeedUnderwater, movementSpeed, AggregateType.Maximum));
