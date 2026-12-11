@@ -65,6 +65,12 @@ public class SetupService
     }
 
     /// <summary>
+    /// Gets a value indicating whether the last (re-)initialization of the database restored existing data,
+    /// e.g. a backup or a snapshot, instead of creating new data.
+    /// </summary>
+    public bool WasRestored { get; private set; }
+
+    /// <summary>
     /// Gets a value indicating whether the data is installed.
     /// </summary>
     public bool IsInstalled
@@ -150,6 +156,7 @@ public class SetupService
             await initializingHandler.Invoke().ConfigureAwait(false);
         }
 
+        this.WasRestored = true;
         await restore().ConfigureAwait(false);
         this._contextProvider.ResetCache();
 
@@ -163,13 +170,28 @@ public class SetupService
     /// Creates the database.
     /// </summary>
     /// <param name="dataInitialization">The data initialization action.</param>
-    public async Task CreateDatabaseAsync(Func<Task> dataInitialization)
+    public Task CreateDatabaseAsync(Func<Task> dataInitialization)
+    {
+        return this.CreateDatabaseAsync(dataInitialization, false);
+    }
+
+    /// <summary>
+    /// Creates the database and fills it with the data of a backup.
+    /// </summary>
+    /// <param name="restore">The action which restores the backup into the created database.</param>
+    public Task RestoreBackupAsync(Func<Task> restore)
+    {
+        return this.CreateDatabaseAsync(restore, true);
+    }
+
+    private async Task CreateDatabaseAsync(Func<Task> dataInitialization, bool restored)
     {
         if (this.DatabaseInitializing is { } initializingHandler)
         {
             await initializingHandler.Invoke().ConfigureAwait(false);
         }
 
+        this.WasRestored = restored;
         using var update = await this._contextProvider.ReCreateDatabaseAsync().ConfigureAwait(false);
         await dataInitialization().ConfigureAwait(false);
         if (this.DatabaseInitialized is { } eventHandler)

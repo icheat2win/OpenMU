@@ -76,6 +76,28 @@ internal class ServerPortOffsetTest
     }
 
     /// <summary>
+    /// Tests that the offset isn't applied a second time to an imported backup, whose ports already carry it.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async ValueTask OffsetIsNotAppliedAgainToARestoredBackupAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        var setupService = new SetupService(contextProvider, new PlugInManager(null, NullLoggerFactory.Instance, null, null));
+        ServerPortOffset.ApplyAfterReinitialization(setupService, contextProvider, 100);
+
+        await setupService.RestoreBackupAsync(async () =>
+        {
+            using var context = contextProvider.CreateNewConfigurationContext();
+            await FillContextAsync(context).ConfigureAwait(false);
+        }).ConfigureAwait(false);
+
+        using var resultContext = contextProvider.CreateNewConfigurationContext();
+        var connectServer = (await resultContext.GetAsync<ConnectServerDefinition>().ConfigureAwait(false)).Single();
+        Assert.That(connectServer.ClientListenerPort, Is.EqualTo(44405));
+    }
+
+    /// <summary>
     /// Tests the parsing of the start parameter.
     /// </summary>
     /// <param name="parameter">The start parameter.</param>
